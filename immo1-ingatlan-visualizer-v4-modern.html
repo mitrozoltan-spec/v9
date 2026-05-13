@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Immo1 Ingatlanfotó AI Szerkesztő</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#D4AA50;
+  --gold2:#F0D891;
+  --green:#003A2F;
+  --green2:#005646;
+  --white:#FFFFFF;
+  --gray:#CFCFCF;
+  --black:#000D0B;
+  --glass:rgba(255,255,255,.08);
+  --glass2:rgba(255,255,255,.13);
+  --stroke:rgba(255,255,255,.16);
+  --stroke2:rgba(212,170,80,.42);
+  --muted:rgba(255,255,255,.70);
+  --radius:26px;
+  --radius2:18px;
+  --shadow:0 28px 90px rgba(0,0,0,.46);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  background:
+    radial-gradient(circle at 8% 0%,rgba(212,170,80,.22),transparent 28%),
+    radial-gradient(circle at 88% 8%,rgba(0,86,70,.65),transparent 34%),
+    radial-gradient(circle at 55% 90%,rgba(212,170,80,.10),transparent 32%),
+    linear-gradient(135deg,#000D0B 0%,#021A16 45%,#050706 100%);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.48;
+  background:
+    linear-gradient(115deg,transparent 0 42%,rgba(255,255,255,.055) 48%,transparent 56%),
+    radial-gradient(circle at 50% 0%,rgba(255,255,255,.10),transparent 45%);
+  mix-blend-mode:screen;
+}
+body:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.14;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+}
+.app{position:relative;max-width:1240px;margin:auto;padding:34px 24px 70px;z-index:1}
+.top{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:22px;
+  align-items:center;
+  margin-bottom:22px;
+}
+.brand{
+  color:var(--gold2);
+  text-transform:uppercase;
+  letter-spacing:.28em;
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.brand b{
+  color:#fff;
+  letter-spacing:-.04em;
+  text-transform:none;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(38px,5vw,72px);
+  line-height:.96;
+  text-shadow:0 18px 60px rgba(0,0,0,.45);
+}
+.pill{
+  border:1px solid rgba(212,170,80,.34);
+  color:rgba(255,255,255,.82);
+  padding:12px 17px;
+  border-radius:999px;
+  font-size:12px;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 44px rgba(0,0,0,.26);
+  backdrop-filter:blur(18px);
+  white-space:nowrap;
+}
+.notice{
+  position:relative;
+  background:linear-gradient(135deg,rgba(212,170,80,.14),rgba(0,58,47,.36));
+  border:1px solid rgba(212,170,80,.35);
+  border-radius:22px;
+  padding:15px 18px 15px 52px;
+  color:rgba(255,255,255,.78);
+  line-height:1.55;
+  margin:0 0 24px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 50px rgba(0,0,0,.22);
+  backdrop-filter:blur(18px);
+}
+.notice:before{content:"✓";position:absolute;left:18px;top:16px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#08110F;font-weight:900;font-size:13px}
+.notice strong{color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;align-items:start}
+.card{
+  position:relative;
+  background:linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18);
+  overflow:hidden;
+  backdrop-filter:blur(24px);
+}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,170,80,.16),transparent 28%,rgba(0,86,70,.12));pointer-events:none}
+.card.pad{padding:22px}
+.section-title{position:relative;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin:0 0 15px;font-weight:800;z-index:1}
+.upload{
+  min-height:510px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1.5px dashed rgba(212,170,80,.50);
+  cursor:pointer;
+  position:relative;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(212,170,80,.14),transparent 36%),
+    linear-gradient(135deg,rgba(0,58,47,.35),rgba(0,13,11,.55));
+  border-radius:22px;
+  overflow:hidden;
+  transition:.25s ease;
+  z-index:1;
+}
+.upload:hover,.upload.drag{transform:translateY(-2px);border-color:var(--gold2);box-shadow:0 22px 60px rgba(212,170,80,.10),inset 0 0 0 1px rgba(255,255,255,.10)}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050706}
+.upload .inside{
+  position:relative;
+  text-align:center;
+  padding:34px;
+  z-index:1;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(145deg,rgba(0,13,11,.72),rgba(0,58,47,.38));
+  border-radius:24px;
+  backdrop-filter:blur(18px);
+  box-shadow:0 22px 70px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.upload.has .inside{opacity:.10;transform:scale(.96)}
+.check{font-size:42px;color:var(--gold2);display:block;margin-bottom:12px;filter:drop-shadow(0 8px 20px rgba(212,170,80,.30))}
+.small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+.field{position:relative;margin-bottom:16px;z-index:1}
+label{display:block;font-size:12px;color:rgba(255,255,255,.78);margin-bottom:8px;font-weight:700;letter-spacing:.02em}
+input,select,textarea{
+  width:100%;
+  background:rgba(0,13,11,.58);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;
+  color:#fff;
+  padding:13px 14px;
+  font:14px 'DM Sans',sans-serif;
+  outline:none;
+  transition:.2s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold2) 50%),linear-gradient(135deg,var(--gold2) 50%,transparent 50%);background-position:calc(100% - 20px) 19px,calc(100% - 14px) 19px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+input:focus,select:focus,textarea:focus{border-color:rgba(212,170,80,.78);box-shadow:0 0 0 4px rgba(212,170,80,.12),inset 0 1px 0 rgba(255,255,255,.10)}
+textarea{min-height:96px;resize:vertical}
+.keyrow{display:flex;gap:9px}.keyrow input{min-width:0}.keyrow .btn{flex:0 0 auto}
+.btn{
+  border:1px solid rgba(212,170,80,.38);
+  background:linear-gradient(135deg,var(--gold2) 0%,var(--gold) 48%,#9B752F 100%);
+  color:#06110E;
+  border-radius:15px;
+  padding:13px 18px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 18px 42px rgba(212,170,80,.18),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:.2s ease;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 22px 52px rgba(212,170,80,.22),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.secondary{background:rgba(255,255,255,.045);color:var(--gold2);border-color:rgba(212,170,80,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:saturate(.5)}
+.mode{display:grid;gap:10px}
+.mode button{
+  position:relative;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.14);
+  color:#fff;
+  border-radius:18px;
+  padding:15px 15px 15px 46px;
+  text-align:left;
+  cursor:pointer;
+  line-height:1.35;
+  font-weight:800;
+  transition:.2s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.mode button:before{content:"";position:absolute;left:16px;top:17px;width:14px;height:14px;border-radius:50%;border:1px solid rgba(212,170,80,.58);box-shadow:inset 0 0 0 3px rgba(0,13,11,.8)}
+.mode button:hover{transform:translateY(-1px);border-color:rgba(212,170,80,.46);background:rgba(255,255,255,.09)}
+.mode button.active{border-color:rgba(212,170,80,.82);background:linear-gradient(135deg,rgba(212,170,80,.19),rgba(0,86,70,.24));box-shadow:0 14px 38px rgba(212,170,80,.10),inset 0 1px 0 rgba(255,255,255,.14)}
+.mode button.active:before{background:var(--gold2);box-shadow:0 0 0 5px rgba(212,170,80,.14)}
+.mode small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
+.status{display:none;margin-top:16px;color:rgba(255,255,255,.78);line-height:1.55;position:relative;z-index:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:12px 14px;border-radius:15px}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.22);border-top-color:var(--gold2);border-radius:50%;display:inline-block;vertical-align:-4px;margin-right:9px;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.result{display:none;margin-top:24px;position:relative;z-index:1}.result-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:14px}.result h2{font-family:'Playfair Display',serif;margin:0;font-size:32px;letter-spacing:-.03em}.result img{width:100%;display:block;border-radius:22px;border:1px solid rgba(255,255,255,.17);background:#050706;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.compare{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare div{color:rgba(255,255,255,.72);font-size:12px;font-weight:700}.compare img{margin-top:7px;border-radius:16px}
+.error{display:none;background:rgba(200,70,40,.13);border:1px solid rgba(255,140,115,.36);color:#ffd8cf;padding:13px 14px;border-radius:16px;margin-top:14px;white-space:pre-wrap;position:relative;z-index:1}
+.footer{margin-top:30px;color:rgba(255,255,255,.45);font-size:12px;text-align:center;letter-spacing:.14em;text-transform:uppercase}.hidden{display:none!important}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.top{grid-template-columns:1fr}.pill{width:max-content;max-width:100%;white-space:normal}.upload{min-height:420px}.brand b{font-size:42px}}
+@media(max-width:560px){.app{padding:20px 14px 46px}.card.pad{padding:16px}.keyrow{display:grid}.result-head{display:grid}.compare{grid-template-columns:1fr}.notice{padding-left:16px}.notice:before{display:none}.upload{min-height:320px}.brand{letter-spacing:.18em}.brand b{font-size:36px}.btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">📷 Immo1 ingatlanfotó <b>AI vizualizációs stúdió</b></div><div class="pill">Fényes új felület · kép-alapú szerkesztés · eredeti tér megtartása</div></div>
+  <div class="notice"><strong>Fontos:</strong> ez a verzió már nem szövegből rajzol új szobát. A feltöltött képet küldi be képszerkesztésre, ezért sokkal jobban meg kell tartania a falakat, ablakokat, ajtókat, mennyezetet és kameranézetet. 100%-os, pixeles pontosságot AI sem garantál, de ez a helyes technológiai irány.</div>
+  <div class="grid">
+    <div class="card pad">
+      <p class="section-title">Forráskép</p>
+      <div class="upload" id="upload"><img id="preview" class="hidden"><div class="inside"><span class="check">⬆</span><strong>Dobd ide az ingatlanfotót</strong><div class="small">vagy kattints a feltöltéshez · JPG / PNG / WEBP · max. 50 MB</div></div></div>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="result" id="result"><div class="result-head"><h2>Elkészült vizualizáció</h2><a id="download" class="btn secondary" download="immo1-vizualizacio.png">⬇ Letöltés</a></div><img id="out"><div class="compare"><div>Eredeti kép<img id="origSmall"></div><div>Szerkesztett kép<img id="outSmall"></div></div></div>
+    </div>
+    <div class="card pad">
+      <p class="section-title">Beállítások</p>
+      <div class="field"><label>OpenAI API kulcs</label><div class="keyrow"><input id="key" type="password" placeholder="sk-... vagy sk-proj-..."><button class="btn secondary" id="save">Mentés</button></div><div class="small">A kulcs csak ebben a böngészőben, localStorage-ban tárolódik.</div></div>
+      <div class="field"><label>Mit csináljon a képpel?</label><div class="mode" id="modes"><button class="active" data-mode="furnish">Berendezi az ingatlant<small>Üres vagy gyengén berendezett tér ízléses staginggel.</small></button><button data-mode="renovate">A meglévő rossz ingatlant felújítja<small>Festés, burkolatok, konyha/fürdő látványos modernizálása.</small></button><button data-mode="declutter">Rendet rak, ha nincs rend a képen<small>Személyes tárgyak, káosz, felesleges elemek eltüntetése.</small></button></div></div>
+      <div class="field"><label>Helyiség típusa</label><select id="room"><option>nappali</option><option>hálószoba</option><option>konyha</option><option>étkező</option><option>fürdőszoba</option><option>előszoba</option><option>dolgozószoba</option><option>terasz / erkély</option></select></div>
+      <div class="field"><label>Stílus</label><select id="style"><option>modern prémium, letisztult</option><option>skandináv, világos, otthonos</option><option>japandi, természetes anyagokkal</option><option>luxus kortárs</option><option>klasszikus elegáns</option><option>minimál, befektetői lakáshoz</option></select></div>
+      <div class="field"><label>Extra kérés</label><textarea id="extra" placeholder="Pl. világosabb tér, több növény, melegebb fa tónusok, visszafogott arany részletek..."></textarea></div>
+      <button class="btn" id="go" disabled>✨ Vizualizáció indítása</button>
+      <div class="status" id="status"><span class="spinner"></span><span id="statusText">Kép szerkesztése folyamatban...</span></div>
+      <div class="error" id="error"></div>
+    </div>
+  </div>
+  <div class="footer">Immo1 · A minőség számít</div>
+</div>
+<script>
+const STORAGE='immo1_openai_key';let sourceFile=null, sourceDataUrl=null;
+const $=id=>document.getElementById(id);const key=$('key'), go=$('go'), file=$('file'), upload=$('upload'), preview=$('preview'), err=$('error'), status=$('status');
+key.value=localStorage.getItem(STORAGE)||'';function valid(){go.disabled=!(sourceFile && key.value.trim().startsWith('sk-'))}valid();
+$('save').onclick=()=>{localStorage.setItem(STORAGE,key.value.trim());showError('');valid()};key.oninput=valid;
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
+upload.onclick=()=>file.click();upload.ondragover=e=>{e.preventDefault();upload.classList.add('drag')};upload.ondragleave=()=>upload.classList.remove('drag');upload.ondrop=e=>{e.preventDefault();upload.classList.remove('drag');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])};file.onchange=()=>{if(file.files[0])loadFile(file.files[0])};
+function loadFile(f){if(!f.type.startsWith('image/'))return showError('Képfájlt tölts fel.');if(f.size>50*1024*1024)return showError('A fájl túl nagy. Maximum 50 MB.');sourceFile=f;const r=new FileReader();r.onload=e=>{sourceDataUrl=e.target.result;preview.src=sourceDataUrl;preview.classList.remove('hidden');upload.classList.add('has');$('origSmall').src=sourceDataUrl;valid();showError('')};r.readAsDataURL(f)}
+function buildPrompt(){const mode=document.querySelector('#modes button.active').dataset.mode;const room=$('room').value, style=$('style').value, extra=$('extra').value.trim();let task='';if(mode==='furnish')task='Furnish and home-stage the property tastefully. Add realistic furniture, rugs, lamps, curtains, artwork, plants and tasteful accessories suitable for selling a real estate listing.';if(mode==='renovate')task='Renovate the existing worn or outdated property visually. Modernize paint, floors, surfaces, kitchen or bathroom elements where visible, lighting and finishes, while preserving the actual room structure.';if(mode==='declutter')task='Declutter and clean the room. Remove mess, personal items, unnecessary objects and visual noise. Keep the room realistic, tidy and sale-ready. Add only minimal neutral staging if needed.';return `You are editing a real estate photo. This is an IMAGE EDITING task, not a new room generation task.\n\nCRITICAL PRESERVATION RULES:\n- Keep the exact same room, camera angle, perspective, lens feel and composition.\n- Do NOT move, resize, add or remove windows, doors, walls, ceiling planes, beams, columns, radiators, switches, sockets, openings, built-in architectural details or balcony/terrace openings.\n- Preserve the original geometry, proportions, wall positions, window count, door count and visible structural layout.\n- The final image must be clearly recognizable as the same property photo.\n- Only change movable/interior-design elements, visual finish, cleanliness, furniture, decoration, lighting mood and surface appearance where appropriate.\n\nTASK: ${task}\nRoom type: ${room}. Style: ${style}.\nBrand direction: premium Immo1 look, subtle dark green (#003A2F) and gold (#D4AA50) accents only where natural, white/gray/black balance, elegant and realistic.\n${extra?`Extra request: ${extra}.`:''}\nOutput: photorealistic, natural real estate photography, not CGI, no warped architecture, no surreal objects, no fake text, no logos.`}
+async function makeEditableImage(file){return file}
+async function generate(){showError('');$('result').style.display='none';status.style.display='block';go.disabled=true;try{const fd=new FormData();fd.append('model','gpt-image-1');fd.append('image',await makeEditableImage(sourceFile),sourceFile.name||'property.jpg');fd.append('prompt',buildPrompt());fd.append('n','1');fd.append('size','auto');fd.append('quality','medium');fd.append('output_format','png');const res=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+key.value.trim()},body:fd});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data?.error?.message||('API hiba: '+res.status));const b64=data?.data?.[0]?.b64_json;if(!b64)throw new Error('Nem érkezett vissza kép az API-ból.');const url='data:image/png;base64,'+b64;$('out').src=url;$('outSmall').src=url;$('download').href=url;$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){showError(e.message+'\n\nMegjegyzés: ehhez OpenAI Images Edit hozzáféréssel rendelkező API kulcs kell.');}finally{status.style.display='none';valid();}}
+go.onclick=generate;function showError(m){err.textContent=m;err.style.display=m?'block':'none'}
+</script>
+</body>
+</html>
